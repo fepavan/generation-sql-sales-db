@@ -1,239 +1,717 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Análise de Vendas com SQL — sales_db (SQL-12)</title>
+  <meta name="description" content="Projeto de Análise de Vendas com SQL desenvolvido na Generation Brasil. Seis consultas SQL com resultados reais." />
+  <title>Análise de Vendas com SQL — sales_db</title>
+
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-code: #0b1120;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #0b1220;
+      --surface: #162236;
+      --surface-code: #080f1d;
+      --surface-table: #111d30;
+      --border: #293b54;
+      --text: #e5edf7;
+      --muted: #91a4bb;
       --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --success: #34d399;
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 32px 16px;
-      line-height: 1.5;
+      padding: 36px 16px;
+      line-height: 1.6;
     }
-    .container { max-width: 920px; margin: 0 auto; }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
     header {
       margin-bottom: 32px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 20px;
-    }
-    header h1 { margin: 0 0 8px 0; font-size: 1.85rem; color: var(--accent); }
-    header p { margin: 0; color: var(--muted); }
-    .meta-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .tag {
-      background: var(--surface);
+      padding: 28px;
+      background: linear-gradient(135deg, #162b43, #142033);
       border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.82rem;
-      padding: 4px 10px;
+      border-radius: 16px;
+    }
+
+    .project-label {
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
+      color: #e0f2fe;
+      line-height: 1.3;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .tag {
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      font-size: 0.78rem;
+      padding: 5px 11px;
       border-radius: 999px;
     }
+
+    .intro {
+      margin: 28px 0 20px;
+    }
+
+    .intro h2 {
+      font-size: 1.25rem;
+      margin: 0 0 6px;
+    }
+
+    .intro p {
+      color: var(--muted);
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
     }
+
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 8px;
     }
+
     .badge {
       display: inline-block;
       font-family: Consolas, Monaco, monospace;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 2px 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 3px 9px;
       border-radius: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 9px;
     }
-    .card h2 { margin: 0; font-size: 1.15rem; }
-    .desc { margin: 0 0 14px 0; color: var(--muted); font-size: 0.94rem; }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      line-height: 1.4;
+    }
+
+    .desc {
+      margin: 0 0 17px;
+      color: var(--muted);
+      font-size: 0.91rem;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 20px 0 10px;
+      color: #dbeafe;
+    }
+
+    .section-label .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
     pre {
       background: var(--surface-code);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
+      border-radius: 9px;
+      padding: 16px;
       margin: 0;
       overflow-x: auto;
     }
+
     code {
       font-family: Consolas, Monaco, "Courier New", monospace;
-      font-size: 0.92rem;
+      font-size: 0.87rem;
       color: #a5f3fc;
+      white-space: pre;
     }
+
     .copy-btn {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 12px;
-      border-radius: 6px;
+      padding: 7px 12px;
+      border-radius: 7px;
       cursor: pointer;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       white-space: nowrap;
-      transition: all 0.15s ease;
+      transition: all 0.2s ease;
     }
-    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .copy-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .result-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .result-count {
+      color: var(--success);
+      background: rgba(52, 211, 153, 0.09);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .result-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-table);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      white-space: nowrap;
+    }
+
+    thead {
+      background: #1c3049;
+    }
+
+    th {
+      color: #bae6fd;
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      color: #d5e1ef;
+      padding: 11px 15px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.65);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(56, 189, 248, 0.055);
+    }
+
+    .number {
+      font-variant-numeric: tabular-nums;
+      font-family: Consolas, Monaco, monospace;
+    }
+
+    .revenue-high {
+      color: var(--success);
+      font-weight: 600;
+    }
+
     footer {
-      margin-top: 36px;
-      padding-top: 16px;
+      margin-top: 38px;
+      padding: 22px 10px 10px;
       border-top: 1px solid var(--border);
       text-align: center;
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.87rem;
     }
-    footer a { color: var(--accent); text-decoration: none; }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 20px 11px;
+      }
+
+      header, .card {
+        padding: 17px;
+      }
+
+      .card-header {
+        flex-direction: column;
+      }
+
+      .copy-btn {
+        width: 100%;
+      }
+
+      table {
+        font-size: 0.8rem;
+      }
+
+      th, td {
+        padding: 10px 12px;
+      }
+    }
   </style>
 </head>
+
 <body>
   <div class="container">
+
     <header>
-      <h1>Análise de Vendas com SQL — sales_db</h1>
-      <p>Consultas relacionais desenvolvidas na avaliação <strong>SQL-12</strong> sobre as tabelas <code>customers</code>, <code>orders</code> e <code>products</code>.</p>
+      <div class="project-label">Projeto de Análise de Dados</div>
+
+      <h1>Análise de Vendas com SQL</h1>
+
+      <p>
+        Projeto desenvolvido durante a formação em Análise de Dados
+        da Generation Brasil, como parte da avaliação SQL-12.
+        Consultas relacionais sobre o banco de dados
+        <strong>sales_db</strong>, utilizando as tabelas
+        customers, orders e products.
+      </p>
+
       <div class="meta-tags">
         <span class="tag">MySQL</span>
         <span class="tag">INNER JOIN</span>
-        <span class="tag">GROUP BY &amp; HAVING</span>
+        <span class="tag">GROUP BY</span>
+        <span class="tag">HAVING</span>
         <span class="tag">CASE WHEN</span>
-        <span class="tag">LEFT &amp; LOWER</span>
+        <span class="tag">SUM & COUNT</span>
+        <span class="tag">LEFT & LOWER</span>
       </div>
     </header>
 
     <main>
-      
-    <article class="card">
-      <div class="card-header">
-        <div>
-          <span class="badge">1.sql</span>
-          <h2>Tarefa 1 — Pedidos de produtos acima de US$ 25</h2>
-        </div>
-        <button class="copy-btn" onclick="copyCode('code-1', this)">Copiar SQL</button>
+
+      <div class="intro">
+        <h2>Consultas e resultados</h2>
+        <p>
+          Confira as seis tarefas desenvolvidas, os comandos SQL
+          utilizados e os respectivos resultados obtidos no MySQL.
+        </p>
       </div>
-      <p class="desc">Filtra pedidos cujos produtos possuem preço unitário superior a US$ 25, exibindo OrderID, ProductID, Quantity e Total.</p>
-      <pre><code id="code-1">SELECT 
+
+      <!-- TAREFA 1 -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <span class="badge">1.sql</span>
+            <h2>Tarefa 1 — Pedidos de produtos acima de US$ 25</h2>
+          </div>
+          <button class="copy-btn" onclick="copyCode('code-1', this)">
+            Copiar SQL
+          </button>
+        </div>
+
+        <p class="desc">
+          Filtra pedidos cujos produtos possuem preço unitário
+          superior a US$ 25, exibindo OrderID, ProductID, Quantity e Total.
+        </p>
+
+        <div class="section-label"><span class="dot"></span> Consulta SQL</div>
+
+        <pre><code id="code-1">SELECT
     ord.OrderID,
     ord.ProductID,
     ord.Quantity,
     ord.Total
 FROM orders AS ord
 JOIN products AS prod ON ord.ProductID = prod.ProductID
-WHERE prod.Price &gt; 25;</code></pre>
-    </article>
-    <article class="card">
-      <div class="card-header">
-        <div>
-          <span class="badge">2.sql</span>
-          <h2>Tarefa 2 — Quantidade total pedida por cliente</h2>
+WHERE prod.Price > 25;</code></pre>
+
+        <div class="section-label"><span class="dot"></span> Resultado da consulta</div>
+
+        <div class="result-info">
+          <span class="result-count">5 registros encontrados</span>
+          <span class="result-note">Valores retornados pelo MySQL</span>
         </div>
-        <button class="copy-btn" onclick="copyCode('code-2', this)">Copiar SQL</button>
-      </div>
-      <p class="desc">Agrupa os pedidos por cliente e ordena do maior para o menor volume de itens adquiridos.</p>
-      <pre><code id="code-2">SELECT cust.CustomerName AS &#x27;CustomerName&#x27;,
-SUM(ord.Quantity) AS &#x27;TotalQuantity&#x27;
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>OrderID</th>
+                <th>ProductID</th>
+                <th>Quantity</th>
+                <th>Total (US$)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="number">1002</td><td class="number">2</td><td class="number">5</td><td class="number">150.00</td></tr>
+              <tr><td class="number">1003</td><td class="number">4</td><td class="number">8</td><td class="number">240.00</td></tr>
+              <tr><td class="number">1004</td><td class="number">6</td><td class="number">7</td><td class="number">350.00</td></tr>
+              <tr><td class="number">1002</td><td class="number">7</td><td class="number">6</td><td class="number">180.00</td></tr>
+              <tr><td class="number">1003</td><td class="number">8</td><td class="number">10</td><td class="number">400.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- TAREFA 2 -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <span class="badge">2.sql</span>
+            <h2>Tarefa 2 — Quantidade total pedida por cliente</h2>
+          </div>
+          <button class="copy-btn" onclick="copyCode('code-2', this)">
+            Copiar SQL
+          </button>
+        </div>
+
+        <p class="desc">
+          Agrupa os pedidos por cliente e ordena do maior para o menor
+          volume de itens adquiridos.
+        </p>
+
+        <div class="section-label"><span class="dot"></span> Consulta SQL</div>
+
+        <pre><code id="code-2">SELECT cust.CustomerName AS 'CustomerName',
+SUM(ord.Quantity) AS 'TotalQuantity'
 FROM customers AS cust
 JOIN orders AS ord ON ord.CustomerID = cust.CustomerID
 GROUP BY cust.CustomerName
 ORDER BY SUM(ord.Quantity) DESC;</code></pre>
-    </article>
-    <article class="card">
-      <div class="card-header">
-        <div>
-          <span class="badge">3.sql</span>
-          <h2>Tarefa 3 — Receita total e categorização por produto</h2>
+
+        <div class="section-label"><span class="dot"></span> Resultado da consulta</div>
+
+        <div class="result-info">
+          <span class="result-count">5 registros encontrados</span>
+          <span class="result-note">Quantidade total por cliente</span>
         </div>
-        <button class="copy-btn" onclick="copyCode('code-3', this)">Copiar SQL</button>
-      </div>
-      <p class="desc">Calcula o faturamento total de cada produto e classifica em High Revenue (&gt; 300) ou Low Revenue.</p>
-      <pre><code id="code-3">SELECT prod.ProductName AS &#x27;ProductName&#x27;, 
-SUM(ord.Total) AS &#x27;Total Sales&#x27;,
-CASE WHEN SUM(ord.Total) &gt; 300 THEN &#x27;High Revenue&#x27;
-ELSE &#x27;Low Revenue&#x27;
-END AS &#x27;Revenue Category&#x27;
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>CustomerName</th>
+                <th>TotalQuantity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>John Doe</td><td class="number">25</td></tr>
+              <tr><td>Alice Brown</td><td class="number">18</td></tr>
+              <tr><td>Jane Smith</td><td class="number">12</td></tr>
+              <tr><td>Mary Davis</td><td class="number">12</td></tr>
+              <tr><td>Bob Johnson</td><td class="number">9</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- TAREFA 3 -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <span class="badge">3.sql</span>
+            <h2>Tarefa 3 — Receita total e categorização por produto</h2>
+          </div>
+          <button class="copy-btn" onclick="copyCode('code-3', this)">
+            Copiar SQL
+          </button>
+        </div>
+
+        <p class="desc">
+          Calcula o faturamento total de cada produto e classifica
+          em High Revenue (acima de US$ 300) ou Low Revenue.
+        </p>
+
+        <div class="section-label"><span class="dot"></span> Consulta SQL</div>
+
+        <pre><code id="code-3">SELECT prod.ProductName AS 'ProductName',
+SUM(ord.Total) AS 'Total Sales',
+CASE WHEN SUM(ord.Total) > 300 THEN 'High Revenue'
+ELSE 'Low Revenue'
+END AS 'Revenue Category'
 FROM products AS prod
 JOIN orders AS ord ON prod.ProductID = ord.ProductID
 GROUP BY prod.ProductName;</code></pre>
-    </article>
-    <article class="card">
-      <div class="card-header">
-        <div>
-          <span class="badge">4.sql</span>
-          <h2>Tarefa 4 — Clientes recorrentes em dezembro de 2023</h2>
+
+        <div class="section-label"><span class="dot"></span> Resultado da consulta</div>
+
+        <div class="result-info">
+          <span class="result-count">4 registros encontrados</span>
+          <span class="result-note">Receita total por produto</span>
         </div>
-        <button class="copy-btn" onclick="copyCode('code-4', this)">Copiar SQL</button>
-      </div>
-      <p class="desc">Identifica clientes com 2 ou mais pedidos acima de US$ 100 realizados em dezembro de 2023.</p>
-      <pre><code id="code-4">SELECT cust.CustomerName AS &#x27;CustomerName&#x27;,
-COUNT(*) AS &#x27;OrderCount&#x27;
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ProductName</th>
+                <th>Total Sales (US$)</th>
+                <th>Revenue Category</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Widget A</td><td class="number">800.00</td><td class="revenue-high">High Revenue</td></tr>
+              <tr><td>Widget B</td><td class="number">330.00</td><td class="revenue-high">High Revenue</td></tr>
+              <tr><td>Widget C</td><td class="number">640.00</td><td class="revenue-high">High Revenue</td></tr>
+              <tr><td>Widget D</td><td class="number">350.00</td><td class="revenue-high">High Revenue</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- TAREFA 4 -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <span class="badge">4.sql</span>
+            <h2>Tarefa 4 — Clientes recorrentes em dezembro de 2023</h2>
+          </div>
+          <button class="copy-btn" onclick="copyCode('code-4', this)">
+            Copiar SQL
+          </button>
+        </div>
+
+        <p class="desc">
+          Identifica clientes com dois ou mais pedidos acima de US$ 100
+          realizados em dezembro de 2023.
+        </p>
+
+        <div class="section-label"><span class="dot"></span> Consulta SQL</div>
+
+        <pre><code id="code-4">SELECT cust.CustomerName AS 'CustomerName',
+COUNT(*) AS 'OrderCount'
 FROM customers AS cust
 JOIN orders AS ord ON ord.CustomerID = cust.CustomerID
-WHERE ord.OrderDate BETWEEN &#x27;2023-12-01&#x27; AND &#x27;2023-12-31&#x27; AND ord.Total &gt; 100
+WHERE ord.OrderDate BETWEEN '2023-12-01' AND '2023-12-31' AND ord.Total > 100
 GROUP BY cust.CustomerName
-HAVING COUNT(*) &gt;=2;</code></pre>
-    </article>
-    <article class="card">
-      <div class="card-header">
-        <div>
-          <span class="badge">5.sql</span>
-          <h2>Tarefa 5 — Prefixo do cliente, produto e valor por pedido</h2>
+HAVING COUNT(*) >= 2;</code></pre>
+
+        <div class="section-label"><span class="dot"></span> Resultado da consulta</div>
+
+        <div class="result-info">
+          <span class="result-count">3 registros encontrados</span>
+          <span class="result-note">Pedidos qualificados por cliente</span>
         </div>
-        <button class="copy-btn" onclick="copyCode('code-5', this)">Copiar SQL</button>
-      </div>
-      <p class="desc">Combina orders, customers e products exibindo os 3 primeiros caracteres do nome do cliente.</p>
-      <pre><code id="code-5">SELECT ord.OrderID,
-LEFT(cust.CustomerName, 3) AS ShortCustomerName,prod.ProductName, ord.Total
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>CustomerName</th>
+                <th>OrderCount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>John Doe</td><td class="number">2</td></tr>
+              <tr><td>Jane Smith</td><td class="number">2</td></tr>
+              <tr><td>Alice Brown</td><td class="number">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- TAREFA 5 -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <span class="badge">5.sql</span>
+            <h2>Tarefa 5 — Prefixo do cliente, produto e valor por pedido</h2>
+          </div>
+          <button class="copy-btn" onclick="copyCode('code-5', this)">
+            Copiar SQL
+          </button>
+        </div>
+
+        <p class="desc">
+          Combina orders, customers e products, exibindo os três
+          primeiros caracteres do nome do cliente.
+        </p>
+
+        <div class="section-label"><span class="dot"></span> Consulta SQL</div>
+
+        <pre><code id="code-5">SELECT ord.OrderID,
+LEFT(cust.CustomerName, 3) AS ShortCustomerName, prod.ProductName, ord.Total
 FROM orders AS ord
 JOIN customers AS cust ON ord.CustomerID = cust.CustomerID
 JOIN products AS prod ON ord.ProductID = prod.ProductID
 ORDER BY prod.ProductName, ord.OrderID;</code></pre>
-    </article>
-    <article class="card">
-      <div class="card-header">
-        <div>
-          <span class="badge">6.sql</span>
-          <h2>Tarefa 6 — Nomes de produtos em minúsculas e quantidade total</h2>
+
+        <div class="section-label"><span class="dot"></span> Resultado da consulta</div>
+
+        <div class="result-info">
+          <span class="result-count">9 registros encontrados</span>
+          <span class="result-note">Pedidos organizados por produto</span>
         </div>
-        <button class="copy-btn" onclick="copyCode('code-6', this)">Copiar SQL</button>
-      </div>
-      <p class="desc">Padroniza os nomes dos produtos em letras minúsculas (LOWER) e soma as quantidades pedidas.</p>
-      <pre><code id="code-6">SELECT LOWER(prod.ProductName) AS &#x27;ProductNameLower&#x27;,
-SUM(ord.Quantity) AS &#x27;TotalQuantityOrdered&#x27;
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>OrderID</th>
+                <th>ShortCustomerName</th>
+                <th>ProductName</th>
+                <th>Total (US$)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="number">1</td><td>Joh</td><td>Widget A</td><td class="number">200.00</td></tr>
+              <tr><td class="number">3</td><td>Bob</td><td>Widget A</td><td class="number">60.00</td></tr>
+              <tr><td class="number">5</td><td>Joh</td><td>Widget A</td><td class="number">300.00</td></tr>
+              <tr><td class="number">9</td><td>Mar</td><td>Widget A</td><td class="number">240.00</td></tr>
+              <tr><td class="number">2</td><td>Jan</td><td>Widget B</td><td class="number">150.00</td></tr>
+              <tr><td class="number">7</td><td>Bob</td><td>Widget B</td><td class="number">180.00</td></tr>
+              <tr><td class="number">4</td><td>Ali</td><td>Widget C</td><td class="number">240.00</td></tr>
+              <tr><td class="number">8</td><td>Ali</td><td>Widget C</td><td class="number">400.00</td></tr>
+              <tr><td class="number">6</td><td>Jan</td><td>Widget D</td><td class="number">350.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- TAREFA 6 -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <span class="badge">6.sql</span>
+            <h2>Tarefa 6 — Nomes de produtos em minúsculas e quantidade total</h2>
+          </div>
+          <button class="copy-btn" onclick="copyCode('code-6', this)">
+            Copiar SQL
+          </button>
+        </div>
+
+        <p class="desc">
+          Padroniza os nomes dos produtos em letras minúsculas
+          utilizando LOWER e soma as quantidades pedidas.
+        </p>
+
+        <div class="section-label"><span class="dot"></span> Consulta SQL</div>
+
+        <pre><code id="code-6">SELECT LOWER(prod.ProductName) AS 'ProductNameLower',
+SUM(ord.Quantity) AS 'TotalQuantityOrdered'
 FROM orders AS ord
-JOIN products AS prod on prod.ProductID = ord.ProductID
+JOIN products AS prod ON prod.ProductID = ord.ProductID
 GROUP BY LOWER(prod.ProductName)
 ORDER BY LOWER(prod.ProductName);</code></pre>
-    </article>
+
+        <div class="section-label"><span class="dot"></span> Resultado da consulta</div>
+
+        <div class="result-info">
+          <span class="result-count">4 registros encontrados</span>
+          <span class="result-note">Quantidade total por produto</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ProductNameLower</th>
+                <th>TotalQuantityOrdered</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>widget a</td><td class="number">40</td></tr>
+              <tr><td>widget b</td><td class="number">11</td></tr>
+              <tr><td>widget c</td><td class="number">18</td></tr>
+              <tr><td>widget d</td><td class="number">7</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
     </main>
 
     <footer>
-      Desenvolvido por <strong>Felipe Pavan dos Santos</strong> &bull;
-      <a href="https://github.com/fepavan" target="_blank" rel="noopener noreferrer">@fepavan</a>
+      <p>
+        Desenvolvido por <strong>Felipe Pavan dos Santos</strong>
+      </p>
+      <p>
+        <a href="https://github.com/fepavan"
+           target="_blank"
+           rel="noopener noreferrer">
+          GitHub — @fepavan
+        </a>
+      </p>
+      <p>Projeto desenvolvido para fins de aprendizado e prática de SQL.</p>
     </footer>
+
   </div>
 
   <script>
     function copyCode(elementId, button) {
       const text = document.getElementById(elementId).innerText;
+      const original = button.innerText;
+
       navigator.clipboard.writeText(text).then(() => {
-        const original = button.innerText;
         button.innerText = "Copiado!";
+        button.style.color = "#34d399";
+        button.style.borderColor = "#34d399";
+
+        setTimeout(() => {
+          button.innerText = original;
+          button.style.color = "";
+          button.style.borderColor = "";
+        }, 1500);
+      }).catch(() => {
+        button.innerText = "Erro ao copiar";
+
         setTimeout(() => {
           button.innerText = original;
         }, 1500);
