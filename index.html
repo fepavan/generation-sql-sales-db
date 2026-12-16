@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análise de Vendas com SQL — sales_db (SQL-12)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-code: #0b1120;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 32px 16px;
+      line-height: 1.5;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    header {
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+    header h1 { margin: 0 0 8px 0; font-size: 1.85rem; color: var(--accent); }
+    header p { margin: 0; color: var(--muted); }
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tag {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-block;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .card h2 { margin: 0; font-size: 1.15rem; }
+    .desc { margin: 0 0 14px 0; color: var(--muted); font-size: 0.94rem; }
+    pre {
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 0;
+      overflow-x: auto;
+    }
+    code {
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.92rem;
+      color: #a5f3fc;
+    }
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Análise de Vendas com SQL — sales_db</h1>
+      <p>Consultas relacionais desenvolvidas na avaliação <strong>SQL-12</strong> sobre as tabelas <code>customers</code>, <code>orders</code> e <code>products</code>.</p>
+      <div class="meta-tags">
+        <span class="tag">MySQL</span>
+        <span class="tag">INNER JOIN</span>
+        <span class="tag">GROUP BY &amp; HAVING</span>
+        <span class="tag">CASE WHEN</span>
+        <span class="tag">LEFT &amp; LOWER</span>
+      </div>
+    </header>
+
+    <main>
+      
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <span class="badge">1.sql</span>
+          <h2>Tarefa 1 — Pedidos de produtos acima de US$ 25</h2>
+        </div>
+        <button class="copy-btn" onclick="copyCode('code-1', this)">Copiar SQL</button>
+      </div>
+      <p class="desc">Filtra pedidos cujos produtos possuem preço unitário superior a US$ 25, exibindo OrderID, ProductID, Quantity e Total.</p>
+      <pre><code id="code-1">SELECT 
+    ord.OrderID,
+    ord.ProductID,
+    ord.Quantity,
+    ord.Total
+FROM orders AS ord
+JOIN products AS prod ON ord.ProductID = prod.ProductID
+WHERE prod.Price &gt; 25;</code></pre>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <span class="badge">2.sql</span>
+          <h2>Tarefa 2 — Quantidade total pedida por cliente</h2>
+        </div>
+        <button class="copy-btn" onclick="copyCode('code-2', this)">Copiar SQL</button>
+      </div>
+      <p class="desc">Agrupa os pedidos por cliente e ordena do maior para o menor volume de itens adquiridos.</p>
+      <pre><code id="code-2">SELECT cust.CustomerName AS &#x27;CustomerName&#x27;,
+SUM(ord.Quantity) AS &#x27;TotalQuantity&#x27;
+FROM customers AS cust
+JOIN orders AS ord ON ord.CustomerID = cust.CustomerID
+GROUP BY cust.CustomerName
+ORDER BY SUM(ord.Quantity) DESC;</code></pre>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <span class="badge">3.sql</span>
+          <h2>Tarefa 3 — Receita total e categorização por produto</h2>
+        </div>
+        <button class="copy-btn" onclick="copyCode('code-3', this)">Copiar SQL</button>
+      </div>
+      <p class="desc">Calcula o faturamento total de cada produto e classifica em High Revenue (&gt; 300) ou Low Revenue.</p>
+      <pre><code id="code-3">SELECT prod.ProductName AS &#x27;ProductName&#x27;, 
+SUM(ord.Total) AS &#x27;Total Sales&#x27;,
+CASE WHEN SUM(ord.Total) &gt; 300 THEN &#x27;High Revenue&#x27;
+ELSE &#x27;Low Revenue&#x27;
+END AS &#x27;Revenue Category&#x27;
+FROM products AS prod
+JOIN orders AS ord ON prod.ProductID = ord.ProductID
+GROUP BY prod.ProductName;</code></pre>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <span class="badge">4.sql</span>
+          <h2>Tarefa 4 — Clientes recorrentes em dezembro de 2023</h2>
+        </div>
+        <button class="copy-btn" onclick="copyCode('code-4', this)">Copiar SQL</button>
+      </div>
+      <p class="desc">Identifica clientes com 2 ou mais pedidos acima de US$ 100 realizados em dezembro de 2023.</p>
+      <pre><code id="code-4">SELECT cust.CustomerName AS &#x27;CustomerName&#x27;,
+COUNT(*) AS &#x27;OrderCount&#x27;
+FROM customers AS cust
+JOIN orders AS ord ON ord.CustomerID = cust.CustomerID
+WHERE ord.OrderDate BETWEEN &#x27;2023-12-01&#x27; AND &#x27;2023-12-31&#x27; AND ord.Total &gt; 100
+GROUP BY cust.CustomerName
+HAVING COUNT(*) &gt;=2;</code></pre>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <span class="badge">5.sql</span>
+          <h2>Tarefa 5 — Prefixo do cliente, produto e valor por pedido</h2>
+        </div>
+        <button class="copy-btn" onclick="copyCode('code-5', this)">Copiar SQL</button>
+      </div>
+      <p class="desc">Combina orders, customers e products exibindo os 3 primeiros caracteres do nome do cliente.</p>
+      <pre><code id="code-5">SELECT ord.OrderID,
+LEFT(cust.CustomerName, 3) AS ShortCustomerName,prod.ProductName, ord.Total
+FROM orders AS ord
+JOIN customers AS cust ON ord.CustomerID = cust.CustomerID
+JOIN products AS prod ON ord.ProductID = prod.ProductID
+ORDER BY prod.ProductName, ord.OrderID;</code></pre>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <span class="badge">6.sql</span>
+          <h2>Tarefa 6 — Nomes de produtos em minúsculas e quantidade total</h2>
+        </div>
+        <button class="copy-btn" onclick="copyCode('code-6', this)">Copiar SQL</button>
+      </div>
+      <p class="desc">Padroniza os nomes dos produtos em letras minúsculas (LOWER) e soma as quantidades pedidas.</p>
+      <pre><code id="code-6">SELECT LOWER(prod.ProductName) AS &#x27;ProductNameLower&#x27;,
+SUM(ord.Quantity) AS &#x27;TotalQuantityOrdered&#x27;
+FROM orders AS ord
+JOIN products AS prod on prod.ProductID = ord.ProductID
+GROUP BY LOWER(prod.ProductName)
+ORDER BY LOWER(prod.ProductName);</code></pre>
+    </article>
+    </main>
+
+    <footer>
+      Desenvolvido por <strong>Felipe Pavan dos Santos</strong> &bull;
+      <a href="https://github.com/fepavan" target="_blank" rel="noopener noreferrer">@fepavan</a>
+    </footer>
+  </div>
+
+  <script>
+    function copyCode(elementId, button) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = button.innerText;
+        button.innerText = "Copiado!";
+        setTimeout(() => {
+          button.innerText = original;
+        }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
